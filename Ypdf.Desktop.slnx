@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/Application/">
+    <Project Path="Application/Ypdf.Desktop/Ypdf.Desktop.csproj" />
+  </Folder>
+</Solution>

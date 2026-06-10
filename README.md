@@ -11,9 +11,9 @@
   <img src="https://img.shields.io/badge/C%23-12.0-blue" alt="csharp" />
 </p>
 
-# PROJECT IS CURRENTLY UNED DEVELOPMENT. NOW IT CANNOT BE USED.
-
 ## About
+> **_NOTE:_** The project is in the development stage. Now it may not work correctly. The first release will be coming soon, where you can explore the application. Old version of the application is availdable [here](https://github.com/yakovypg/Ypdf/tree/Desktop).
+
 **Ypdf.Desktop** is a cross‑platform, free, open-source desktop tool for PDF processing that provides the most commonly requested features.
 
 Key points:
@@ -59,6 +59,7 @@ With **Ypdf.Desktop** you can perform the following actions:
 - Remove watermark from PDF document
 - Convert images to PDF document
 - Convert text to PDF document
+- Convert PDF document pages to images
 - Extract images from PDF document
 - Extract text from PDF document
 - Set password to PDF document

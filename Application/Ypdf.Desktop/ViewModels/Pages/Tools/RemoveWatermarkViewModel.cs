@@ -1,0 +1,176 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.Input;
+using Ypdf.Core.Enumeration;
+using Ypdf.Core.Parsers;
+using Ypdf.Core.Tools;
+using Ypdf.Desktop.Infrastructure.Communication;
+using Ypdf.Desktop.Models;
+using Ypdf.Desktop.Models.IO;
+using Ypdf.Desktop.ViewModels.Base;
+
+namespace Ypdf.Desktop.ViewModels.Pages.Tools;
+
+internal sealed class RemoveWatermarkViewModel : PdfToolViewModel, IFilePathContainer
+{
+    private bool _isInputFilePathSelected;
+    private bool _isOutputFilePathSelected;
+    private string _inputFilePath = string.Empty;
+    private string _outputFilePath = string.Empty;
+    private string _pagesToRemoveWatermark = string.Empty;
+
+    // Constructor for Designer
+    public RemoveWatermarkViewModel()
+        : this(new SettingsViewModel(), new TasksViewModel())
+    {
+    }
+
+    public RemoveWatermarkViewModel(SettingsViewModel settingsVM, TasksViewModel tasksVM)
+        : base(settingsVM, tasksVM)
+    {
+        ExecuteCommand = new RelayCommand(() => VerifyOutputFileNotExistsAndExecuteTool(OutputFilePath));
+        ResetCommand = new RelayCommand(Reset);
+        SelectInputFilePathCommand = new RelayCommand(SelectInputFilePath);
+        SelectOutputFilePathCommand = new RelayCommand(SelectOutputFilePath);
+    }
+
+    public IRelayCommand ExecuteCommand { get; }
+    public IRelayCommand ResetCommand { get; }
+    public IRelayCommand SelectInputFilePathCommand { get; }
+    public IRelayCommand SelectOutputFilePathCommand { get; }
+
+    public bool IsInputFilePathSelected
+    {
+        get => _isInputFilePathSelected;
+        private set => SetProperty(ref _isInputFilePathSelected, value);
+    }
+
+    public bool IsOutputFilePathSelected
+    {
+        get => _isOutputFilePathSelected;
+        private set => SetProperty(ref _isOutputFilePathSelected, value);
+    }
+
+    public string InputFilePath
+    {
+        get => _inputFilePath;
+        private set
+        {
+            SetProperty(ref _inputFilePath, value);
+            IsInputFilePathSelected = !string.IsNullOrEmpty(value);
+        }
+    }
+
+    public string OutputFilePath
+    {
+        get => _outputFilePath;
+        private set
+        {
+            SetProperty(ref _outputFilePath, value);
+            IsOutputFilePathSelected = !string.IsNullOrEmpty(value);
+        }
+    }
+
+    public string PagesToRemoveWatermark
+    {
+        get => _pagesToRemoveWatermark;
+        set => SetProperty(ref _pagesToRemoveWatermark, value);
+    }
+
+    protected override ToolType ToolType => ToolType.RemoveWatermark;
+    protected override string InputFilesPresenter => InputFilePath;
+
+    public bool SetFilePath(string path)
+    {
+        return SetInputFilePath(path);
+    }
+
+    protected override Task CreateToolExecutionTask()
+    {
+        if (!VerifyOutputFilePath())
+            return Task.CompletedTask;
+
+        PageRange[] pages = ParsePagesToRemoveWatermark();
+        var tool = new RemoveWatermarkAnnotationTool(pages);
+
+        string outputFilePath = CorrectOutputFilePath(OutputFilePath, "pdf");
+
+        return new Task(() =>
+        {
+            tool.Execute(InputFilePath, outputFilePath);
+        });
+    }
+
+    protected override void Reset()
+    {
+        InputFilePath = string.Empty;
+        OutputFilePath = string.Empty;
+        PagesToRemoveWatermark = string.Empty;
+    }
+
+    private bool SetInputFilePath(string path)
+    {
+        if (!File.Exists(path))
+            return false;
+
+        if (!IsPathToPdf(path))
+        {
+            string message = $"{SettingsVM.Locale.FileNotPdfMessage}.";
+            MainWindowMessage.ShowErrorDialog(message);
+            return false;
+        }
+
+        InputFilePath = path;
+        return true;
+    }
+
+    private void SelectInputFilePath()
+    {
+        _ = DialogProvider.GetPdfFilePaths(false).ContinueWith(t =>
+        {
+            if (t.Result is null || t.Result.Length == 0)
+                return;
+
+            Dispatcher.UIThread.Post(() => SetInputFilePath(t.Result[0]));
+        });
+    }
+
+    private void SelectOutputFilePath()
+    {
+        const string initialFileName = "PdfWithoutWatermark";
+
+        _ = DialogProvider.GetOutputFilePath(initialFileName, DialogProvider.PdfFilters).ContinueWith(t =>
+        {
+            if (t.Result is null || string.IsNullOrEmpty(t.Result))
+                return;
+
+            OutputFilePath = t.Result;
+        });
+    }
+
+    private bool VerifyOutputFilePath()
+    {
+        return InformIfIncorrect(IsOutputFilePathSelected, SettingsVM.Locale.SpecifyOutputFilePathMessage);
+    }
+
+    private PageRange[] ParsePagesToRemoveWatermark()
+    {
+        if (string.IsNullOrEmpty(PagesToRemoveWatermark))
+            return Array.Empty<PageRange>();
+
+        try
+        {
+            return AbstractParser.ParseMany(PagesToRemoveWatermark, ',', PageRange.Parse).ToArray();
+        }
+        catch
+        {
+            string message = $"{SettingsVM.Locale.IncorrectPagesMessage}.";
+            MainWindowMessage.ShowErrorDialog(message);
+
+            return Array.Empty<PageRange>();
+        }
+    }
+}

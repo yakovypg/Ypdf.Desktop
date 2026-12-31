@@ -1,0 +1,122 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:img="clr-namespace:Projektanker.Icons.Avalonia;assembly=Projektanker.Icons.Avalonia"
+			 xmlns:localization="using:Ypdf.Desktop.Models.Localization"
+			 xmlns:themes="using:Ypdf.Desktop.Models.Themes"
+			 xmlns:vm="using:Ypdf.Desktop.ViewModels.Pages"
+             mc:Ignorable="d"
+			 d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Ypdf.Desktop.Views.Pages.SettingsView">
+
+	<Design.DataContext>
+		<vm:SettingsViewModel />
+	</Design.DataContext>
+
+	<Grid Margin="10, 5" RowDefinitions="30, 30, 5, 30, 5, 30, 5, 30, 1*, 30" ColumnDefinitions="Auto, 10, 150, 1*">
+		<Grid.Styles>
+			<Style Selector="TextBlock">
+				<Setter Property="VerticalAlignment" Value="Center" />
+				<Setter Property="Foreground" Value="{Binding Theme.ExplorerTextForeground}" />
+			</Style>
+			<Style Selector="ComboBox">
+				<Setter Property="Width" Value="150" />
+				<Setter Property="Cursor" Value="Hand" />
+			</Style>
+		</Grid.Styles>
+
+		<TextBlock Grid.ColumnSpan="4"
+				   Text="{Binding AppVersion}"
+				   FontWeight="SemiBold"
+				   FontSize="15"
+				   VerticalAlignment="Top"
+				   HorizontalAlignment="Center" />
+
+		<TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Locale.Language}" />
+		<TextBlock Grid.Row="3" Grid.Column="0" Text="{Binding Locale.Theme}" />
+		<TextBlock Grid.Row="5" Grid.Column="0" Text="{Binding Locale.PythonAlias}" />
+
+		<ComboBox Grid.Row="1"
+				  Grid.Column="2"
+				  SelectedIndex="0"
+				  ItemsSource="{Binding Locales}"
+				  SelectedItem="{Binding Locale}">
+			<ComboBox.ItemTemplate>
+				<DataTemplate DataType="{x:Type localization:Locale}">
+					<TextBlock Text="{Binding Name}" />
+				</DataTemplate>
+			</ComboBox.ItemTemplate>
+		</ComboBox>
+
+		<ComboBox Grid.Row="3"
+				  Grid.Column="2"
+				  SelectedIndex="0"
+				  ItemsSource="{Binding Themes}"
+				  SelectedItem="{Binding Theme}">
+			<ComboBox.ItemTemplate>
+				<DataTemplate DataType="{x:Type themes:WindowTheme}">
+					<TextBlock Text="{Binding Name}" />
+				</DataTemplate>
+			</ComboBox.ItemTemplate>
+		</ComboBox>
+
+		<TextBox Grid.Row="5"
+				 Grid.Column="2"
+				 Text="{Binding PythonAlias, Mode=TwoWay}" />
+
+		<CheckBox Grid.Row="7"
+				  Grid.ColumnSpan="3"
+				  Cursor="Hand"
+				  Content="{Binding Locale.ResetAfterExecution}"
+				  Foreground="{Binding Theme.CheckBoxForeground}"
+				  IsChecked="{Binding ResetAfterExecution}">
+		</CheckBox>
+
+		<Button Grid.Row="9"
+				Grid.ColumnSpan="4"
+				Width="120"
+				HorizontalAlignment="Center"
+				HorizontalContentAlignment="Center"
+				Content="{Binding Locale.Save}"
+				Command="{Binding SaveSettingsCommand}" />
+
+		<Grid Grid.Row="9" Grid.Column="3" ColumnDefinitions="1*, Auto, Auto">
+			<Grid.Styles>
+				<Style Selector="UniformGrid">
+					<Setter Property="Cursor" Value="Hand" />
+					<Setter Property="Margin" Value="10, 0, 0, 0" />
+					<Setter Property="Background" Value="Transparent" />
+				</Style>
+				<Style Selector="UniformGrid > img|Icon">
+					<Setter Property="FontSize" Value="21" />
+					<Setter Property="Foreground" Value="{Binding Theme.LinkIconForeground}" />
+				</Style>
+				<Style Selector="UniformGrid:pointerover > img|Icon">
+					<Setter Property="FontSize" Value="23" />
+				</Style>
+			</Grid.Styles>
+
+			<UniformGrid Name="VkIcon" Grid.Column="1">
+				<Interaction.Behaviors>
+					<EventTriggerBehavior EventName="PointerReleased" SourceObject="VkIcon">
+						<InvokeCommandAction Command="{Binding OpenVkPageCommand}" />
+					</EventTriggerBehavior>
+				</Interaction.Behaviors>
+
+				<img:Icon Value="fa-brands fa-vk" />
+			</UniformGrid>
+
+			<UniformGrid Name="GitHubIcon" Grid.Column="2">
+				<Interaction.Behaviors>
+					<EventTriggerBehavior EventName="PointerReleased" SourceObject="GitHubIcon">
+						<InvokeCommandAction Command="{Binding OpenGitHubPageCommand}" />
+					</EventTriggerBehavior>
+				</Interaction.Behaviors>
+
+				<img:Icon Value="fa-brands fa-github" />
+			</UniformGrid>
+		</Grid>
+	</Grid>
+
+</UserControl>

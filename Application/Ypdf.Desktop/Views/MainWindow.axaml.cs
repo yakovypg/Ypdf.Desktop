@@ -4,7 +4,7 @@ namespace Ypdf.Desktop.Views;
 
 internal sealed partial class MainWindow : Window
 {
-    internal MainWindow()
+    public MainWindow()
     {
         InitializeComponent();
     }

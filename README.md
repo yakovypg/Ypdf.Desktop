@@ -24,7 +24,7 @@ Key points:
 
 **Ypdf.Desktop** is an excellent choice for secure, private local processing of PDF documents.
 
-It is a part of **Ypdf** ecosystem:
+It is a part of [Ypdf](https://github.com/yakovypg/Ypdf) ecosystem:
 - [Ypdf.Desktop](https://github.com/yakovypg/Ypdf.Desktop) — Desktop application
 - [Ypdf.Web](https://github.com/yakovypg/Ypdf.Web) — Web application
 - [Ypdf.CommandLine](https://github.com/yakovypg/Ypdf.CommandLine) — CLI tool

@@ -10,9 +10,6 @@ internal sealed class DoubleToGridLengthValueConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is null)
-            return null;
-
         if (value is not double sourceValue)
             throw new NotSupportedException();
 
@@ -21,9 +18,6 @@ internal sealed class DoubleToGridLengthValueConverter : IValueConverter
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is null)
-            return null;
-
         if (value is not GridLength gridLength)
             throw new NotSupportedException();
 

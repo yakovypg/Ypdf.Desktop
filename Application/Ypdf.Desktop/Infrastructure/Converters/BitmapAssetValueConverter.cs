@@ -11,7 +11,7 @@ namespace Ypdf.Desktop.Infrastructure.Converters;
 
 internal sealed class BitmapAssetValueConverter : IValueConverter
 {
-    public const string AVALONIAASSETSPATHPREFIX = "avares://";
+    public const string AvaloniaAssetsPathPrefix = "avares://";
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -24,10 +24,10 @@ internal sealed class BitmapAssetValueConverter : IValueConverter
         if (string.IsNullOrEmpty(path))
             return null;
 
-        if (!path.StartsWith(AVALONIAASSETSPATHPREFIX, StringComparison.Ordinal))
+        if (!path.StartsWith(AvaloniaAssetsPathPrefix, StringComparison.Ordinal))
         {
             string? assemblyName = Assembly.GetEntryAssembly()?.GetName().Name;
-            path = $"{AVALONIAASSETSPATHPREFIX}{assemblyName}/{path}";
+            path = $"{AvaloniaAssetsPathPrefix}{assemblyName}/{path}";
         }
 
         Uri uri = new(path);

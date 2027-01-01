@@ -33,8 +33,8 @@ internal sealed class SettingsViewModel : ViewModelBase
         bool isThemesLoaded = ThemesService.TryLoadThemes(out ObservableCollection<WindowTheme> themes)
             && themes.Count > 0;
 
-        Locales = isLocalesLoaded ? locales : DefaultLocales.Get();
-        Themes = isThemesLoaded ? themes : DefaultThemes.Get();
+        Locales = isLocalesLoaded ? locales : DefaultLocales.Locales;
+        Themes = isThemesLoaded ? themes : DefaultThemes.Themes;
 
         if (!isLocalesLoaded && Locales.Count > 0)
             Locale = Locales[0];

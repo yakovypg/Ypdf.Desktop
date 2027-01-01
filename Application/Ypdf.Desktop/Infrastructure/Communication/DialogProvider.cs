@@ -9,7 +9,7 @@ namespace Ypdf.Desktop.Infrastructure.Communication;
 
 internal static class DialogProvider
 {
-    private static readonly FilePickerFileType _defaultFilter = new("All files")
+    private static readonly FilePickerFileType _allFilesFilter = new("All files")
     {
         Patterns = ["*"]
     };
@@ -44,7 +44,7 @@ internal static class DialogProvider
         MimeTypes = ["application/pdf"]
     };
 
-    public static IReadOnlyList<FilePickerFileType> DefaultFilters => [_defaultFilter];
+    public static IReadOnlyList<FilePickerFileType> AllFilesFilters => [_allFilesFilter];
 
     public static IReadOnlyList<FilePickerFileType> TextFilters => [_textFilter];
 
@@ -59,7 +59,7 @@ internal static class DialogProvider
         if (WindowFinder.FindMainWindow() is not Window mainWindow)
             return null;
 
-        var options = new FilePickerOpenOptions
+        var options = new FilePickerOpenOptions()
         {
             Title = allowMultiple ? "Select input files" : "Select input file",
             AllowMultiple = allowMultiple,
@@ -74,8 +74,7 @@ internal static class DialogProvider
         return files
             .Select(file => file.TryGetLocalPath())
             .Where(path => !string.IsNullOrEmpty(path))
-            .Cast<string>()
-            .ToArray();
+            .ToArray()!;
     }
 
     public static Task<string[]?> GetPdfFilePaths(bool allowMultiple = false)
@@ -83,7 +82,7 @@ internal static class DialogProvider
         return GetInputFilePaths(allowMultiple, [_pdfFilter]);
     }
 
-    public static Task<string[]?> GetTxtFilePaths(bool allowMultiple = false)
+    public static Task<string[]?> GetTextFilePaths(bool allowMultiple = false)
     {
         return GetInputFilePaths(allowMultiple, [_textFilter]);
     }
@@ -106,7 +105,7 @@ internal static class DialogProvider
             ? firstFilterPatterns[0].TrimStart('*', '.')
             : null;
 
-        var options = new FilePickerSaveOptions
+        var options = new FilePickerSaveOptions()
         {
             Title = "Select output file path",
             SuggestedFileName = initialFileName,
@@ -114,22 +113,25 @@ internal static class DialogProvider
             DefaultExtension = defaultExtension
         };
 
-        IStorageFile? file = await mainWindow.StorageProvider.SaveFilePickerAsync(options);
+        IStorageFile? file = await mainWindow.StorageProvider
+            .SaveFilePickerAsync(options);
+
         return file?.TryGetLocalPath();
     }
 
-    public static async Task<string?> GetDirectoryPath()
+    public static async Task<string?> GetOutputDirectoryPath()
     {
         if (WindowFinder.FindMainWindow() is not Window mainWindow)
             return null;
 
-        var options = new FolderPickerOpenOptions
+        var options = new FolderPickerOpenOptions()
         {
             Title = "Select output directory path",
             AllowMultiple = false
         };
 
-        IReadOnlyList<IStorageFolder> folders = await mainWindow.StorageProvider.OpenFolderPickerAsync(options);
+        IReadOnlyList<IStorageFolder> folders = await mainWindow.StorageProvider
+            .OpenFolderPickerAsync(options);
 
         return folders.Count > 0
             ? folders[0].TryGetLocalPath()

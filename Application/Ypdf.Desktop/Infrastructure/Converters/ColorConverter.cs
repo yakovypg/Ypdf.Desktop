@@ -14,7 +14,7 @@ internal static class ColorConverter
             1 => (components[0], components[0], components[0]),
             3 => (components[0], components[1], components[2]),
 
-            _ => throw new NotSupportedException("Color space not supported.")
+            _ => throw new NotSupportedException("Color space is not supported.")
         };
     }
 

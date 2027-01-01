@@ -122,7 +122,7 @@ internal sealed class ExtractImagesViewModel : PdfToolViewModel, IFilePathContai
 
     private void SelectOutputDirectoryPath()
     {
-        _ = DialogProvider.GetDirectoryPath().ContinueWith(t =>
+        _ = DialogProvider.GetOutputDirectoryPath().ContinueWith(t =>
         {
             if (t.Result is not null && !string.IsNullOrEmpty(t.Result) && Directory.Exists(t.Result))
                 OutputDirectoryPath = t.Result;

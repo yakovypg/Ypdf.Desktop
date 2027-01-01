@@ -102,7 +102,7 @@ internal sealed class MainWindowViewModel : ViewModelBase
 
         Locale? selectedLocale = config.SelectedLocaleId is not null
             ? SettingsVM.Locales.FirstOrDefault(t => t.Id == config.SelectedLocaleId)
-            : SettingsVM.Locales.FirstOrDefault(t => t.Id == DefaultLocales.Get()[0].Id);
+            : SettingsVM.Locales.FirstOrDefault(t => t.Id == DefaultLocales.Locales[0].Id);
 
         if (selectedLocale is not null)
             SettingsVM.Locale = selectedLocale;
@@ -111,7 +111,7 @@ internal sealed class MainWindowViewModel : ViewModelBase
 
         WindowTheme? selectedTheme = config.SelectedThemeId is not null
             ? SettingsVM.Themes.FirstOrDefault(t => t.Id == config.SelectedThemeId)
-            : SettingsVM.Themes.FirstOrDefault(t => t.Id == DefaultThemes.Get()[0].Id);
+            : SettingsVM.Themes.FirstOrDefault(t => t.Id == DefaultThemes.Themes[0].Id);
 
         if (selectedTheme is not null)
             SettingsVM.Theme = selectedTheme;

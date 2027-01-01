@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -7,8 +8,8 @@ namespace Ypdf.Desktop.Infrastructure.Collections;
 internal sealed class ExtendedObservableCollection<T> : ObservableCollection<T>
 {
     private bool _isNotificationSupressed;
-
     private bool _supressNotifications;
+
     public bool SupressNotifications
     {
         get => _supressNotifications;
@@ -26,7 +27,7 @@ internal sealed class ExtendedObservableCollection<T> : ObservableCollection<T>
         }
     }
 
-    public void AddRange(IEnumerable<T> newItems)
+    public void AddRange(IEnumerable<T>? newItems)
     {
         if (newItems is null)
             return;
@@ -63,6 +64,8 @@ internal sealed class ExtendedObservableCollection<T> : ObservableCollection<T>
 
     protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
     {
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
         if (SupressNotifications)
         {
             _isNotificationSupressed = true;

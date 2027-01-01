@@ -1,31 +1,51 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactions.DragAndDrop;
+using Ypdf.Desktop.Infrastructure.Services;
 using Ypdf.Desktop.Models.IO;
 
 namespace Ypdf.Desktop.Infrastructure.Behaviors.Drop;
 
 internal sealed class InputFilesListBoxDropHandler : DropHandlerBase
 {
-    public override bool Execute(object? sender, DragEventArgs e, object? sourceContext, object? targetContext, object? state)
+    public override bool Execute(
+        object? sender,
+        DragEventArgs e,
+        object? sourceContext,
+        object? targetContext,
+        object? state)
     {
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
         return sender is ListBox listBox &&
                HandleDrop(listBox, e, sourceContext, targetContext, execute: true);
     }
 
-    public override bool Validate(object? sender, DragEventArgs e, object? sourceContext, object? targetContext, object? state)
+    public override bool Validate(
+        object? sender,
+        DragEventArgs e,
+        object? sourceContext,
+        object? targetContext,
+        object? state)
     {
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
         return sender is ListBox listBox &&
                HandleDrop(listBox, e, sourceContext, targetContext, execute: false);
     }
 
-    private static bool TryGetInputFiles(IEnumerable<string> paths, out IEnumerable<InputFile> inputFiles)
+    private static bool TryConvertToInputFiles(
+        IEnumerable<string> paths,
+        out IEnumerable<InputFile> inputFiles)
     {
+        ArgumentNullException.ThrowIfNull(paths, nameof(paths));
+
         try
         {
             inputFiles = [.. paths.Select(t => new InputFile(t))];
@@ -38,17 +58,36 @@ internal sealed class InputFilesListBoxDropHandler : DropHandlerBase
         }
     }
 
-    private bool HandleDrop(ListBox listBox, DragEventArgs e, object? sourceContext, object? targetContext, bool execute)
+    private bool HandleDrop(
+        ListBox listBox,
+        DragEventArgs e,
+        object? sourceContext,
+        object? targetContext,
+        bool execute)
     {
+        ArgumentNullException.ThrowIfNull(listBox, nameof(listBox));
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
         return sourceContext is InputFile sourceItem
             ? HandleInternalItem(listBox, sourceItem, e, targetContext, execute)
             : HandleExternalItems(listBox, e, targetContext, execute);
     }
 
-    private bool HandleInternalItem(ListBox listBox, InputFile sourceItem, DragEventArgs e, object? targetContext, bool execute)
+    private bool HandleInternalItem(
+        ListBox listBox,
+        InputFile sourceItem,
+        DragEventArgs e,
+        object? targetContext,
+        bool execute)
     {
+        ArgumentNullException.ThrowIfNull(listBox, nameof(listBox));
+        ArgumentNullException.ThrowIfNull(sourceItem, nameof(sourceItem));
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
+        Point listBoxPosition = e.GetPosition(listBox);
+
         if (targetContext is not IFilePathCollectionContainer pathsContainer ||
-            listBox.GetVisualAt(e.GetPosition(listBox)) is not Control targetControl ||
+            listBox.GetVisualAt(listBoxPosition) is not Control targetControl ||
             targetControl.DataContext is not InputFile targetItem)
         {
             return false;
@@ -79,6 +118,9 @@ internal sealed class InputFilesListBoxDropHandler : DropHandlerBase
 
     private bool HandleExternalItems(ListBox listBox, DragEventArgs e, object? targetContext, bool execute)
     {
+        ArgumentNullException.ThrowIfNull(listBox, nameof(listBox));
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
         if (targetContext is not IFilePathCollectionContainer pathsContainer ||
             !e.DataTransfer.Contains(DataFormat.File))
         {
@@ -90,16 +132,16 @@ internal sealed class InputFilesListBoxDropHandler : DropHandlerBase
         if (storageItems is null || storageItems.Length == 0)
             return false;
 
-        var paths = storageItems
+        string[] paths = storageItems
             .Select(item => item.TryGetLocalPath())
             .Where(path => !string.IsNullOrEmpty(path))
-            .Cast<string>()
-            .ToList();
+            .ToArray()!;
 
-        if (paths.Count == 0 || paths.Any(p => !p.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)))
+        if (paths.Length == 0 || paths.Any(p => !FilePathService.IsPathToPdf(p)))
             return false;
 
-        Control? targetControl = listBox.GetVisualAt(e.GetPosition(listBox)) as Control;
+        Point listBoxPosition = e.GetPosition(listBox);
+        Control? targetControl = listBox.GetVisualAt(listBoxPosition) as Control;
 
         int targetIndex = targetControl?.DataContext is InputFile targetItem
             ? pathsContainer.InputFiles.IndexOf(targetItem)
@@ -111,11 +153,17 @@ internal sealed class InputFilesListBoxDropHandler : DropHandlerBase
         if (!execute)
             return true;
 
-        if (!TryGetInputFiles(paths.AsEnumerable().Reverse(), out IEnumerable<InputFile> inputFiles))
+        IEnumerable<string> reversedPaths = paths
+            .AsEnumerable()
+            .Reverse();
+
+        if (!TryConvertToInputFiles(reversedPaths, out IEnumerable<InputFile> inputFiles))
             return false;
 
         foreach (InputFile inputFile in inputFiles)
+        {
             InsertItem(pathsContainer.InputFiles, inputFile, targetIndex);
+        }
 
         return true;
     }

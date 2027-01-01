@@ -153,7 +153,7 @@ internal sealed class SplitViewModel : PdfToolViewModel, IFilePathContainer
 
     private void SelectOutputDirectory()
     {
-        _ = DialogProvider.GetDirectoryPath().ContinueWith(t =>
+        _ = DialogProvider.GetOutputDirectoryPath().ContinueWith(t =>
         {
             if (t.Result is not null && !string.IsNullOrEmpty(t.Result) && Directory.Exists(t.Result))
                 OutputDirectoryPath = t.Result;

@@ -8,8 +8,8 @@ internal sealed class DegreeContentValueConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        string valueStr = value?.ToString() ?? string.Empty;
-        string prefix = parameter?.ToString() ?? string.Empty;
+        string? valueStr = value?.ToString();
+        string? prefix = parameter?.ToString();
 
         return $"{prefix}{valueStr}°";
     }

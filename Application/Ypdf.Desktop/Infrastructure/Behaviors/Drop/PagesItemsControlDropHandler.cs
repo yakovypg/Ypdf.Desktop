@@ -1,3 +1,5 @@
+using System;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
@@ -9,28 +11,56 @@ namespace Ypdf.Desktop.Infrastructure.Behaviors.Drop;
 
 internal sealed class PagesItemsControlDropHandler : DropHandlerBase
 {
-    public override bool Execute(object? sender, DragEventArgs e, object? sourceContext, object? targetContext, object? state)
+    public override bool Execute(
+        object? sender,
+        DragEventArgs e,
+        object? sourceContext,
+        object? targetContext,
+        object? state)
     {
-        return sender is ItemsControl itemsControl
-            && Validate(itemsControl, e, sourceContext, targetContext, true);
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
+        return sender is ItemsControl itemsControl &&
+               Validate(itemsControl, e, sourceContext, targetContext, true);
     }
 
-    public override bool Validate(object? sender, DragEventArgs e, object? sourceContext, object? targetContext, object? state)
+    public override bool Validate(
+        object? sender,
+        DragEventArgs e,
+        object? sourceContext,
+        object? targetContext,
+        object? state)
     {
-        return sender is ItemsControl itemsControl
-            && Validate(itemsControl, e, sourceContext, targetContext, false);
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
+        return sender is ItemsControl itemsControl &&
+               Validate(itemsControl, e, sourceContext, targetContext, false);
     }
 
-    private bool Validate(ItemsControl itemsControl, DragEventArgs e, object? sourceContext, object? targetContext, bool execute)
+    private bool Validate(
+        ItemsControl itemsControl,
+        DragEventArgs e,
+        object? sourceContext,
+        object? targetContext,
+        bool execute)
     {
-        return sourceContext is PageHandlingInfo sourceItem
-            && ValidateInternalItem(itemsControl, sourceItem, e, targetContext, execute);
+        ArgumentNullException.ThrowIfNull(itemsControl, nameof(itemsControl));
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
+        return sourceContext is PageHandlingInfo sourceItem &&
+               ValidateInternalItem(itemsControl, sourceItem, e, targetContext, execute);
     }
 
     private bool ValidateInternalItem(ItemsControl itemsControl, PageHandlingInfo sourceItem, DragEventArgs e, object? targetContext, bool execute)
     {
+        ArgumentNullException.ThrowIfNull(itemsControl, nameof(itemsControl));
+        ArgumentNullException.ThrowIfNull(sourceItem, nameof(sourceItem));
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
+        Point itemsControlPosition = e.GetPosition(itemsControl);
+
         if (targetContext is not IPageCollectionContainer pagesContainer ||
-            itemsControl.GetVisualAt(e.GetPosition(itemsControl)) is not Control targetControl ||
+            itemsControl.GetVisualAt(itemsControlPosition) is not Control targetControl ||
             targetControl.DataContext is not PageHandlingInfo targetItem)
         {
             return false;

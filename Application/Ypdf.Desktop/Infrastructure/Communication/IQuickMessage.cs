@@ -8,8 +8,17 @@ internal interface IQuickMessage
 {
     string Message { get; set; }
 
-    Task<ButtonResult> Show(string title = "", ButtonEnum buttons = ButtonEnum.Ok, Icon icon = Icon.None);
-    Task<ButtonResult> ShowDialog(Window window, string title = "", ButtonEnum buttons = ButtonEnum.Ok, Icon icon = Icon.None);
+    Task<ButtonResult> Show(
+        string title = "",
+        ButtonEnum buttons = ButtonEnum.Ok,
+        Icon icon = Icon.None);
+
+    Task<ButtonResult> ShowDialog(
+        Window window,
+        string title = "",
+        ButtonEnum buttons = ButtonEnum.Ok,
+        Icon icon = Icon.None);
+
     Task<ButtonResult> ShowEmpty(ButtonEnum buttons = ButtonEnum.Ok);
     Task<ButtonResult> ShowEmptyDialog(Window window, ButtonEnum buttons = ButtonEnum.Ok);
     Task<ButtonResult> ShowError(ButtonEnum buttons = ButtonEnum.Ok);

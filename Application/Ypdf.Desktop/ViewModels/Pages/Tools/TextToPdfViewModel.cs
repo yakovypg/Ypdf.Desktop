@@ -349,7 +349,7 @@ internal sealed class TextToPdfViewModel : PdfToolViewModel, IFilePathContainer,
 
     private void SelectInputFilePath()
     {
-        _ = DialogProvider.GetTxtFilePaths(false).ContinueWith(t =>
+        _ = DialogProvider.GetTextFilePaths(false).ContinueWith(t =>
         {
             if (t.Result is null || t.Result.Length == 0)
                 return;

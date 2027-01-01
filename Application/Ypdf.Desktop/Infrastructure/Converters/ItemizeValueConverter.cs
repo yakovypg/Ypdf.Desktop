@@ -6,30 +6,20 @@ namespace Ypdf.Desktop.Infrastructure.Converters;
 
 internal sealed class ItemizeValueConverter : IValueConverter
 {
-    private const string PREFIX = "• ";
+    private const string _prefix = "• ";
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is null)
-            return null;
+        string valueStr = value?.ToString() ?? string.Empty;
+        string prefix = parameter?.ToString() ?? _prefix;
 
-        if (value is not string valueStr)
-            throw new NotSupportedException();
-
-        string prefix = parameter?.ToString() ?? PREFIX;
-
-        return prefix + valueStr;
+        return $"{prefix}{valueStr}";
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is null)
-            return null;
-
-        if (value is not string valueStr)
-            throw new NotSupportedException();
-
-        string prefix = parameter?.ToString() ?? PREFIX;
+        string valueStr = value?.ToString() ?? string.Empty;
+        string prefix = parameter?.ToString() ?? _prefix;
 
         return valueStr[prefix.Length..];
     }

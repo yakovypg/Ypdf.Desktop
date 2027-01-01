@@ -11,6 +11,8 @@ internal abstract class NumberBoxBehavior : TextValidatorBehavior<TextBox>
 {
     protected static string GetPossibleText(string? receivedText, TextBox textBox)
     {
+        ArgumentNullException.ThrowIfNull(textBox, nameof(textBox));
+
         int selectionStart = Math.Min(textBox.SelectionStart, textBox.SelectionEnd);
         int selectionEnd = Math.Max(textBox.SelectionStart, textBox.SelectionEnd);
 
@@ -32,29 +34,38 @@ internal abstract class NumberBoxBehavior : TextValidatorBehavior<TextBox>
         if (AssociatedObject is null)
             return;
 
-        AssociatedObject.AddHandler(InputElement.TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
-        AssociatedObject.AddHandler(TextBox.PastingFromClipboardEvent, OnPastingFromClipboard, RoutingStrategies.Tunnel);
+        AssociatedObject.AddHandler(
+            InputElement.TextInputEvent,
+            OnTextInput,
+            RoutingStrategies.Tunnel);
+
+        AssociatedObject.AddHandler(
+            TextBox.PastingFromClipboardEvent,
+            OnPastingFromClipboard,
+            RoutingStrategies.Tunnel);
     }
 
     protected override void OnDetachedFromVisualTree()
     {
-        if (AssociatedObject is not null)
-        {
-            AssociatedObject.RemoveHandler(InputElement.TextInputEvent, OnTextInput);
-            AssociatedObject.RemoveHandler(TextBox.PastingFromClipboardEvent, OnPastingFromClipboard);
-        }
+        AssociatedObject?.RemoveHandler(InputElement.TextInputEvent, OnTextInput);
+        AssociatedObject?.RemoveHandler(TextBox.PastingFromClipboardEvent, OnPastingFromClipboard);
 
         base.OnDetachedFromVisualTree();
     }
 
     protected virtual void CheckCorrectness(string? receivedText, TextBox textBox, RoutedEventArgs e)
     {
+        ArgumentNullException.ThrowIfNull(textBox, nameof(textBox));
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
         string possibleText = GetPossibleText(receivedText, textBox);
         e.Handled = !IsPossibleTextValid(possibleText, textBox.Text);
     }
 
     private static async Task<string?> GetClipboardTextAsync(Control control)
     {
+        ArgumentNullException.ThrowIfNull(control, nameof(control));
+
         IClipboard? clipboard = TopLevel.GetTopLevel(control)?.Clipboard;
 
         if (clipboard is null)
@@ -65,6 +76,8 @@ internal abstract class NumberBoxBehavior : TextValidatorBehavior<TextBox>
 
     private void OnTextInput(object? sender, TextInputEventArgs e)
     {
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
         if (AssociatedObject is null)
             return;
 
@@ -73,6 +86,8 @@ internal abstract class NumberBoxBehavior : TextValidatorBehavior<TextBox>
 
     private async void OnPastingFromClipboard(object? sender, RoutedEventArgs e)
     {
+        ArgumentNullException.ThrowIfNull(e, nameof(e));
+
         if (AssociatedObject is null)
             return;
 

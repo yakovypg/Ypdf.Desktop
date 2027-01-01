@@ -6,12 +6,5 @@ namespace Ypdf.Desktop.Infrastructure.Default;
 internal static class DefaultThemes
 {
     public static WindowTheme Light => new LightWindowTheme();
-
-    public static ObservableCollection<WindowTheme> Get()
-    {
-        return
-        [
-            Light
-        ];
-    }
+    public static ObservableCollection<WindowTheme> Themes => [Light];
 }

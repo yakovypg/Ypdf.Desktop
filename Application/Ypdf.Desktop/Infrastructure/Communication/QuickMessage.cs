@@ -15,12 +15,19 @@ internal sealed class QuickMessage : IQuickMessage
 
     public string Message { get; set; }
 
-    public Task<ButtonResult> Show(string title = "", ButtonEnum buttons = ButtonEnum.Ok, Icon icon = Icon.None)
+    public Task<ButtonResult> Show(
+        string title = "",
+        ButtonEnum buttons = ButtonEnum.Ok,
+        Icon icon = Icon.None)
     {
         return GetMessageBox(title, buttons, icon).ShowAsync();
     }
 
-    public Task<ButtonResult> ShowDialog(Window window, string title = "", ButtonEnum buttons = ButtonEnum.Ok, Icon icon = Icon.None)
+    public Task<ButtonResult> ShowDialog(
+        Window window,
+        string title = "",
+        ButtonEnum buttons = ButtonEnum.Ok,
+        Icon icon = Icon.None)
     {
         return GetMessageBox(title, buttons, icon).ShowWindowDialogAsync(window);
     }
